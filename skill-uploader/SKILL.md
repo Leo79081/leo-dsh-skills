@@ -1,11 +1,11 @@
 ---
 name: skill-uploader
-description: 把本机 .dsh\skills\ 下所有技能按最新版本全量同步到 GitHub 技能库 leo-dsh-skills（https://github.com/Leo79081/leo-dsh-skills.git），新增/改动/删除都同步，README 清单跟着目录走。触发词：「上传技能」「同步技能库」「把这个 skill 传到 git」「同步所有技能」。
+description: 把本机 .dsh\skills\ 与 GitHub 技能库 leo-dsh-skills（https://github.com/Leo79081/leo-dsh-skills.git）双向同步：两边技能不一样时按最新版本对齐（本地新的推库、库新的拉本地），保证所有设备技能一致。触发词：「同步技能库」「上传技能」「把这个 skill 传到 git」「同步所有技能」。
 ---
 
-# 技能全量同步
+# 技能双向同步
 
-把 `.dsh\skills\` 整体镜像进 GitHub 技能库——**最新版本为准**，其他设备 `git pull` 即可用。
+让 `.dsh\skills\`（本机）和 GitHub 库保持一致，所有设备 `pull` 后技能就是最新版。**GitHub 库是中枢，本机是编辑点。**
 
 ## 仓库信息（已核实 2026-12-16）
 
@@ -16,31 +16,34 @@ description: 把本机 .dsh\skills\ 下所有技能按最新版本全量同步�
 
 ## 步骤
 
-1. **盘点**：列出 `.dsh\skills\` 下所有技能文件夹，与 `leo-dsh-skills\` 现有内容对比，分三类——新增（库内没有）、改动（内容不同）、删除（库内有但 `.dsh\skills\` 已没有）
-2. **同步内容**（以 `.dsh\skills\` 为准，最新版本覆盖库内旧版）：
-   - 新增/改动：整个 `<id>\` 文件夹复制进 `leo-dsh-skills\<id>\`
-   - 删除：`git rm -r leo-dsh-skills\<id>\`（删之前跟用户确认一句，别静默丢技能）
-   - 每个技能的 SKILL.md frontmatter 必须有 `name` + `description`，缺的先补再传
-3. **更新清单**：`leo-dsh-skills\README.md` 技能清单表改成与 `.dsh\skills\` 目录完全一致（技能 / 场景或用途 / 触发词），安装说明里的文件夹列表也同步
-4. **提交**：`cd leo-dsh-skills` → `git add -A` → `git commit -m "sync skills: <一句话摘要，如 add: foo; update: bar; remove: baz>"`
-5. **推送**：PAT 走环境变量 `git push "https://<PAT>@github.com/Leo79081/leo-dsh-skills.git" main`；无 PAT 就把下面命令给用户：
+1. **拉库**：`cd leo-dsh-skills` → `git fetch origin` → `git checkout main` → `git pull origin main`（先拿到库的最新状态再比，别拿旧状态误判）
+2. **盘点比对**：列出 `.dsh\skills\` 和 `leo-dsh-skills\` 两个目录下的技能，分四类：
+   - **一致**：内容哈希相同 → 跳过
+   - **本地新**：库里有但内容不同，且本地文件修改时间晚于库内该技能的最近提交时间 → 本地覆盖库（复制进 `leo-dsh-skills\<id>\`）
+   - **库新**：库里有但内容不同，且库内提交时间晚于本地文件修改时间 → 库覆盖本地（复制进 `.dsh\skills\<id>\`）
+   - **冲突**：两边自上次同步后都改过（时间戳都新）→ **问用户留哪个**，别自己猜
+   - **单边独有**：本地有库没有 → 推库；库有本地没有 → 拉本地（拉之前跟用户确认一句，别静默多装技能）
+3. **校验 frontmatter**：每个技能的 SKILL.md 有 `name` + `description`，缺的先补再同步
+4. **更新清单**：`leo-dsh-skills\README.md` 技能清单表改成与实际目录一致（技能 / 场景或用途 / 触发词），安装说明里的文件夹列表同步
+5. **提交推送**：`git add -A` → `git commit -m "sync skills: <一句话摘要，如 pull: foo; push: bar>")` → PAT 走环境变量 `git push "https://<PAT>@github.com/Leo79081/leo-dsh-skills.git" main`；无 PAT 就把下面命令给用户：
    ```powershell
    cd "<项目根>\leo-dsh-skills"
    git push origin main
    ```
-6. **验证**：`git ls-remote origin` 的 main 与本地提交一致才算成功
+6. **验证**：`git ls-remote origin` 的 main 与本地 HEAD 一致才算成功；本地 `.dsh\skills\` 与 `leo-dsh-skills\` 内容哈希全部一致
 7. **收尾**：提醒各设备 `git pull` 同步；提醒用户撤销用过的 PAT
 
-## 自检（判据是远程，不是"我推了"）
+## 自检（判据是两边一致，不是"我推了"）
 
 - [ ] `git ls-remote` 远程 main = 本地 HEAD
-- [ ] README 技能清单表与 `.dsh\skills\` 目录逐项一致（数量 + 名称）
-- [ ] 每个技能 frontmatter 完整（name + description + 触发词）
-- [ ] 删除类操作已跟用户确认
+- [ ] `.dsh\skills\` 与 `leo-dsh-skills\` 逐技能内容哈希一致
+- [ ] README 技能清单表与实际目录逐项一致
+- [ ] 冲突项已问用户；单边独有拉取已确认
 - [ ] 已提醒用户撤销 PAT、各设备 pull
 
 ## 纪律
 
-- 场景记忆（`场景\<名>\`）**不进库**，只传技能本体
-- **镜像同步**：`.dsh\skills\` 是唯一事实源，库内永远跟它一致；改动覆盖旧版，删除跟着删
+- 场景记忆（`场景\<名>\`）**不进库**，只同步技能本体
+- 时间戳判定「最新」：本地看文件修改时间，库看该技能最近提交的提交时间；拿不准就问
 - 推送失败先查代理（7890 端口）和 PAT 有效期，别盲目重试
+- 所有设备跑完同步后技能内容必须一致——这是判据
