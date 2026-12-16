@@ -1,11 +1,11 @@
 ---
 name: skill-uploader
-description: 把本机 .dsh\skills\ 下的技能上传到 GitHub 技能库 leo-dsh-skills（https://github.com/Leo79081/leo-dsh-skills.git）并同步各设备。触发词：「上传技能」「同步技能库」「把这个 skill 传到 git」。
+description: 把本机 .dsh\skills\ 下所有技能按最新版本全量同步到 GitHub 技能库 leo-dsh-skills（https://github.com/Leo79081/leo-dsh-skills.git），新增/改动/删除都同步，README 清单跟着目录走。触发词：「上传技能」「同步技能库」「把这个 skill 传到 git」「同步所有技能」。
 ---
 
-# 技能上传
+# 技能全量同步
 
-把 `.dsh\skills\<id>\` 的技能同步进 GitHub 技能库，其他设备 `git pull` 即可用。
+把 `.dsh\skills\` 整体镜像进 GitHub 技能库——**最新版本为准**，其他设备 `git pull` 即可用。
 
 ## 仓库信息（已核实 2026-12-16）
 
@@ -16,10 +16,13 @@ description: 把本机 .dsh\skills\ 下的技能上传到 GitHub 技能库 leo-d
 
 ## 步骤
 
-1. **确认源**：`.dsh\skills\<id>\SKILL.md` 存在，frontmatter 有 `name` + `description`（缺就先补，别上传半成品）
-2. **复制**：整个 `<id>\` 文件夹复制进 `leo-dsh-skills\<id>\`（已存在则覆盖，内容以 `.dsh\skills\` 为准）
-3. **更新清单**：`leo-dsh-skills\README.md` 技能清单表加一行（技能 / 用途 / 触发词）
-4. **提交**：`cd leo-dsh-skills` → `git add -A` → `git commit -m "add skill: <id>"`
+1. **盘点**：列出 `.dsh\skills\` 下所有技能文件夹，与 `leo-dsh-skills\` 现有内容对比，分三类——新增（库内没有）、改动（内容不同）、删除（库内有但 `.dsh\skills\` 已没有）
+2. **同步内容**（以 `.dsh\skills\` 为准，最新版本覆盖库内旧版）：
+   - 新增/改动：整个 `<id>\` 文件夹复制进 `leo-dsh-skills\<id>\`
+   - 删除：`git rm -r leo-dsh-skills\<id>\`（删之前跟用户确认一句，别静默丢技能）
+   - 每个技能的 SKILL.md frontmatter 必须有 `name` + `description`，缺的先补再传
+3. **更新清单**：`leo-dsh-skills\README.md` 技能清单表改成与 `.dsh\skills\` 目录完全一致（技能 / 场景或用途 / 触发词），安装说明里的文件夹列表也同步
+4. **提交**：`cd leo-dsh-skills` → `git add -A` → `git commit -m "sync skills: <一句话摘要，如 add: foo; update: bar; remove: baz>"`
 5. **推送**：PAT 走环境变量 `git push "https://<PAT>@github.com/Leo79081/leo-dsh-skills.git" main`；无 PAT 就把下面命令给用户：
    ```powershell
    cd "<项目根>\leo-dsh-skills"
@@ -31,12 +34,13 @@ description: 把本机 .dsh\skills\ 下的技能上传到 GitHub 技能库 leo-d
 ## 自检（判据是远程，不是"我推了"）
 
 - [ ] `git ls-remote` 远程 main = 本地 HEAD
-- [ ] README 技能清单表已加该技能一行
-- [ ] 技能 frontmatter 完整（name + description + 触发词）
+- [ ] README 技能清单表与 `.dsh\skills\` 目录逐项一致（数量 + 名称）
+- [ ] 每个技能 frontmatter 完整（name + description + 触发词）
+- [ ] 删除类操作已跟用户确认
 - [ ] 已提醒用户撤销 PAT、各设备 pull
 
 ## 纪律
 
 - 场景记忆（`场景\<名>\`）**不进库**，只传技能本体
-- 只增不改：库内技能结构不动，新技能一律新增文件夹
+- **镜像同步**：`.dsh\skills\` 是唯一事实源，库内永远跟它一致；改动覆盖旧版，删除跟着删
 - 推送失败先查代理（7890 端口）和 PAT 有效期，别盲目重试
