@@ -8,6 +8,7 @@ DSH（DeepSeek Harness）技能库：LEO 工作台（淋雨家记忆架构 · DS
 |---|---|---|
 | `intel` | 市场情报 | 「市场情报」 |
 | `leo-build-scene-memory` | 建场景 | 「建场景」「给XX场景建记忆」 |
+| `skill-uploader` | 技能上传 | 「上传技能」「同步技能库」「把这个 skill 传到 git」 |
 
 ## 安装（其他设备拉取）
 
@@ -15,6 +16,7 @@ DSH（DeepSeek Harness）技能库：LEO 工作台（淋雨家记忆架构 · DS
 2. 把仓库里的技能文件夹复制到 DSH 项目根目录的 `.dsh\skills\` 下：
    - `intel\SKILL.md` → `.dsh\skills\intel\SKILL.md`
    - `leo-build-scene-memory\SKILL.md` → `.dsh\skills\leo-build-scene-memory\SKILL.md`
+   - `skill-uploader\SKILL.md` → `.dsh\skills\skill-uploader\SKILL.md`
 3. 新开会话即自动加载技能。
 
 ## 说明
