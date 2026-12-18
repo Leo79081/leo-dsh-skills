@@ -1,5 +1,5 @@
 ---
-name: skill-uploader
+name: leo-skill-uploader
 description: 把本机 .dsh\skills\ 与 GitHub 技能库 leo-dsh-skills（https://github.com/Leo79081/leo-dsh-skills.git）双向同步：两边技能不一样时按最新版本对齐（本地新的推库、库新的拉本地），保证所有设备技能一致。触发词：「同步技能库」「上传技能」「把这个 skill 传到 git」「同步所有技能」。
 ---
 
