@@ -1,4 +1,4 @@
-﻿# LEO DSH Skills
+# LEO DSH Skills
 
 DSH（DeepSeek Harness）技能库：**整台电脑的技能全量镜像**。
 
@@ -141,6 +141,10 @@ DSH（DeepSeek Harness）技能库：**整台电脑的技能全量镜像**。
 | `pstack-typescript-best-practices` | pstack 套件 | 2026-12-14 |
 | `pstack-unslop` | pstack 套件 | 2026-12-14 |
 | `pstack-why` | pstack 套件 | 2026-12-14 |
+
+## 解读清单
+
+- 全部 126 个技能按分类标注的解读清单见 [`技能解读清单 20261227.md`](技能解读清单%20261227.md)（技能 / 来源 / 更新日期 / 解读四列，随技能增删改名同步更新）
 
 ## 安装（其他设备拉取）
 
